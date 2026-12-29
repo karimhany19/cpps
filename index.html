@@ -1,0 +1,1551 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>اختبار بصمة في لغة C++ | بـصـمـة-Passmah</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Fira+Code:wght@400;500;600&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-1: #f5ebe0;
+      --bg-2: #e3d5ca;
+      --bg-3: #d5bdaf;
+      --bg-4: #ede0d4;
+      --espresso: #4a2f1d;
+      --caramel: #7f4f24;
+      --bronze: #b08968;
+      --cream: #fffaf5;
+      --glass-bg: rgba(255, 250, 245, 0.58);
+      --glass-border: rgba(139, 94, 52, 0.25);
+      --glass-shadow: 0 12px 40px rgba(74, 47, 29, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Cairo', 'Tajawal', sans-serif;
+      color: var(--espresso);
+      background: linear-gradient(135deg, var(--bg-1) 0%, var(--bg-4) 30%, var(--bg-2) 65%, var(--bg-3) 100%);
+      background-attachment: fixed;
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Ambient floating orbs */
+    .ambient-orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(75px);
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.55;
+      animation: orbDrift 18s ease-in-out infinite alternate;
+    }
+    .orb-1 {
+      width: 340px;
+      height: 340px;
+      background: radial-gradient(circle, #ddb892 0%, transparent 70%);
+      top: -80px;
+      right: -80px;
+    }
+    .orb-2 {
+      width: 420px;
+      height: 420px;
+      background: radial-gradient(circle, #b08968 0%, transparent 70%);
+      bottom: -120px;
+      left: -100px;
+      animation-delay: -6s;
+      opacity: 0.4;
+    }
+    .orb-3 {
+      width: 280px;
+      height: 280px;
+      background: radial-gradient(circle, #e6ccb2 0%, transparent 70%);
+      top: 42%;
+      left: 55%;
+      animation-delay: -11s;
+    }
+
+    @keyframes orbDrift {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(35px, -28px) scale(1.08); }
+    }
+
+    /* Glassmorphism card */
+    .glass-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+    }
+
+    /* Animated birds sky strip */
+    .sky-strip {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 145px;
+      pointer-events: none;
+      z-index: 5;
+      overflow: hidden;
+    }
+
+    .bird {
+      position: absolute;
+      opacity: 0.72;
+      will-change: transform;
+      filter: drop-shadow(0 2px 3px rgba(74, 47, 29, 0.14));
+    }
+
+    .bird-ltr {
+      left: -80px;
+      animation: flyLTR linear infinite;
+    }
+
+    .bird-rtl {
+      right: -80px;
+      animation: flyRTL linear infinite;
+    }
+
+    .bird svg {
+      display: block;
+      animation: birdBob 2.6s ease-in-out infinite alternate;
+    }
+
+    .bird .wing-left {
+      transform-origin: 24px 18px;
+      animation: flapLeft 0.55s ease-in-out infinite alternate;
+    }
+
+    .bird .wing-right {
+      transform-origin: 24px 18px;
+      animation: flapRight 0.55s ease-in-out infinite alternate;
+    }
+
+    @keyframes flyLTR {
+      0% { transform: translateX(-80px) translateY(0); }
+      25% { transform: translateX(28vw) translateY(-10px); }
+      50% { transform: translateX(55vw) translateY(6px); }
+      75% { transform: translateX(82vw) translateY(-8px); }
+      100% { transform: translateX(calc(100vw + 120px)) translateY(2px); }
+    }
+
+    @keyframes flyRTL {
+      0% { transform: translateX(80px) scaleX(-1) translateY(0); }
+      25% { transform: translateX(-28vw) scaleX(-1) translateY(9px); }
+      50% { transform: translateX(-55vw) scaleX(-1) translateY(-7px); }
+      75% { transform: translateX(-82vw) scaleX(-1) translateY(5px); }
+      100% { transform: translateX(calc(-100vw - 120px)) scaleX(-1) translateY(-3px); }
+    }
+
+    @keyframes birdBob {
+      0% { transform: translateY(-2px); }
+      100% { transform: translateY(3px); }
+    }
+
+    @keyframes flapLeft {
+      0% { transform: rotate(-18deg); }
+      100% { transform: rotate(22deg); }
+    }
+
+    @keyframes flapRight {
+      0% { transform: rotate(18deg); }
+      100% { transform: rotate(-22deg); }
+    }
+
+    /* Smooth floating header logo & titles */
+    .smooth-float-logo {
+      animation: smoothFloat 4.2s ease-in-out infinite;
+    }
+    .smooth-float-title {
+      animation: smoothFloatSway 5s ease-in-out infinite;
+      animation-delay: 0.2s;
+    }
+    .smooth-float-sub {
+      animation: smoothFloatSway 5.6s ease-in-out infinite;
+      animation-delay: 0.45s;
+    }
+
+    @keyframes smoothFloat {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-8px) rotate(1.2deg); }
+    }
+
+    @keyframes smoothFloatSway {
+      0%, 100% { transform: translateY(0px) translateX(0px); }
+      50% { transform: translateY(-5px) translateX(2px); }
+    }
+
+    .logo-ring {
+      box-shadow:
+        0 0 0 4px rgba(176, 137, 104, 0.28),
+        0 0 28px rgba(127, 79, 36, 0.22),
+        0 12px 30px rgba(74, 47, 29, 0.18);
+    }
+
+    .shimmer-text {
+      background: linear-gradient(90deg, #4a2f1d 0%, #8b5e34 45%, #b08968 50%, #4a2f1d 55%, #4a2f1d 100%);
+      background-size: 220% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: shimmer 5.5s linear infinite;
+    }
+
+    @keyframes shimmer {
+      to { background-position: -220% center; }
+    }
+
+    /* Code snippet styling */
+    .code-box {
+      font-family: 'Fira Code', monospace;
+      direction: ltr;
+      text-align: left;
+      background: rgba(58, 36, 22, 0.92);
+      color: #f8ede3;
+      border: 1px solid rgba(221, 184, 146, 0.28);
+      box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.2);
+    }
+
+    /* Option buttons */
+    .option-btn {
+      background: rgba(255, 250, 245, 0.72);
+      border: 1.5px solid rgba(139, 94, 52, 0.22);
+      transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .option-btn:hover {
+      background: rgba(255, 248, 240, 0.95);
+      border-color: rgba(127, 79, 36, 0.55);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(74, 47, 29, 0.1);
+    }
+    .option-btn.selected {
+      background: linear-gradient(135deg, #6f4518 0%, #8b5e34 100%);
+      color: #fffaf5;
+      border-color: #4a2f1d;
+      transform: scale(1.015);
+      box-shadow: 0 10px 24px rgba(74, 47, 29, 0.24);
+    }
+    .option-btn.selected .option-letter {
+      background: rgba(255, 250, 245, 0.24);
+      color: #fffaf5;
+      border-color: rgba(255, 250, 245, 0.45);
+    }
+
+    /* Question card transition */
+    .fade-slide-in {
+      animation: fadeSlideIn 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(14px) scale(0.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Primary brown button */
+    .btn-primary {
+      background: linear-gradient(135deg, #4a2f1d 0%, #7f4f24 100%);
+      color: #fffaf5;
+      box-shadow: 0 8px 22px rgba(74, 47, 29, 0.25);
+      transition: all 0.25s ease;
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px rgba(74, 47, 29, 0.32);
+    }
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 250, 245, 0.72);
+      color: #4a2f1d;
+      border: 1px solid rgba(139, 94, 52, 0.3);
+      transition: all 0.22s ease;
+    }
+    .btn-secondary:hover {
+      background: rgba(255, 250, 245, 0.96);
+      border-color: #7f4f24;
+    }
+
+    /* Pulse highlight when all 60 answered */
+    .pulse-ready {
+      animation: pulseReady 1.8s ease-in-out infinite;
+    }
+    @keyframes pulseReady {
+      0%, 100% { box-shadow: 0 8px 22px rgba(127, 79, 36, 0.28), 0 0 0 0 rgba(176, 137, 104, 0.55); }
+      50% { box-shadow: 0 12px 28px rgba(127, 79, 36, 0.42), 0 0 0 10px rgba(176, 137, 104, 0); }
+    }
+
+    /* Toast notification */
+    .toast-box {
+      position: fixed;
+      top: 1.25rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(-130%);
+      z-index: 100;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .toast-box.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    /* Confetti canvas */
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 60;
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: rgba(227, 213, 202, 0.5); }
+    ::-webkit-scrollbar-thumb { background: rgba(127, 79, 36, 0.45); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(74, 47, 29, 0.65); }
+
+    /* Footer very small delicate font */
+    .karim-footer {
+      font-size: 0.65rem;
+      opacity: 0.78;
+      letter-spacing: 0.02em;
+    }
+  </style>
+</head>
+<body class="antialiased">
+  <!-- Ambient Background Orbs -->
+  <div class="ambient-orb orb-1"></div>
+  <div class="ambient-orb orb-2"></div>
+  <div class="ambient-orb orb-3"></div>
+
+  <!-- Confetti Canvas -->
+  <canvas id="confettiCanvas"></canvas>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast-box glass-card rounded-2xl px-5 py-3 flex items-center gap-3 border border-[#7f4f24]/40 max-w-[92vw]">
+    <span id="toastIcon" class="text-xl">⚠️</span>
+    <span id="toastMsg" class="text-sm sm:text-base font-bold text-[#4a2f1d]"></span>
+  </div>
+
+  <!-- Animated Birds Across Top -->
+  <div class="sky-strip" aria-hidden="true">
+    <!-- Bird 1 -->
+    <div class="bird bird-ltr" style="top: 18px; animation-duration: 19s; animation-delay: 0s;">
+      <svg width="46" height="30" viewBox="0 0 48 32" fill="none">
+        <path class="wing-left" d="M24 18 C17 7, 9 6, 3 11 C10 13, 17 17, 24 20 Z" fill="#6f4518"/>
+        <path class="wing-right" d="M24 18 C31 7, 39 6, 45 11 C38 13, 31 17, 24 20 Z" fill="#8b5e34"/>
+        <ellipse cx="24" cy="19" rx="5" ry="3" fill="#4a2f1d"/>
+      </svg>
+    </div>
+    <!-- Bird 2 -->
+    <div class="bird bird-rtl" style="top: 48px; animation-duration: 24s; animation-delay: -5s;">
+      <svg width="38" height="25" viewBox="0 0 48 32" fill="none">
+        <path class="wing-left" d="M24 18 C17 8, 9 7, 4 12 C11 13, 18 17, 24 20 Z" fill="#b08968"/>
+        <path class="wing-right" d="M24 18 C31 8, 39 7, 44 12 C37 13, 30 17, 24 20 Z" fill="#9c6644"/>
+        <ellipse cx="24" cy="19" rx="4.5" ry="2.6" fill="#582f0e"/>
+      </svg>
+    </div>
+    <!-- Bird 3 -->
+    <div class="bird bird-ltr" style="top: 76px; animation-duration: 28s; animation-delay: -11s;">
+      <svg width="30" height="20" viewBox="0 0 48 32" fill="none">
+        <path class="wing-left" d="M24 18 C17 7, 9 6, 3 11 C10 13, 17 17, 24 20 Z" fill="#7f4f24"/>
+        <path class="wing-right" d="M24 18 C31 7, 39 6, 45 11 C38 13, 31 17, 24 20 Z" fill="#a47148"/>
+        <ellipse cx="24" cy="19" rx="4.2" ry="2.4" fill="#4a2f1d"/>
+      </svg>
+    </div>
+    <!-- Bird 4 -->
+    <div class="bird bird-rtl" style="top: 26px; animation-duration: 21s; animation-delay: -14s;">
+      <svg width="42" height="28" viewBox="0 0 48 32" fill="none">
+        <path class="wing-left" d="M24 18 C16 6, 8 6, 2 11 C10 13, 18 17, 24 20 Z" fill="#8b5e34"/>
+        <path class="wing-right" d="M24 18 C32 6, 40 6, 46 11 C38 13, 30 17, 24 20 Z" fill="#b08968"/>
+        <ellipse cx="24" cy="19" rx="4.8" ry="2.7" fill="#4a2f1d"/>
+      </svg>
+    </div>
+    <!-- Bird 5 -->
+    <div class="bird bird-ltr" style="top: 102px; animation-duration: 26s; animation-delay: -8s;">
+      <svg width="34" height="22" viewBox="0 0 48 32" fill="none">
+        <path class="wing-left" d="M24 18 C17 8, 10 7, 4 12 C11 13, 17 17, 24 20 Z" fill="#582f0e"/>
+        <path class="wing-right" d="M24 18 C31 8, 38 7, 44 12 C37 13, 31 17, 24 20 Z" fill="#7f4f24"/>
+        <ellipse cx="24" cy="19" rx="4.2" ry="2.5" fill="#4a2f1d"/>
+      </svg>
+    </div>
+  </div>
+
+  <!-- Top Controls: Sound Toggle -->
+  <div class="fixed top-4 left-4 z-40">
+    <button id="soundToggle" type="button" onclick="toggleSound()" class="glass-card rounded-full px-3.5 py-2 flex items-center gap-2 text-sm font-bold text-[#4a2f1d] hover:bg-[#fffaf5]/85 transition shadow-md cursor-pointer" title="تشغيل / كتم الصوت">
+      <span id="soundIcon" class="text-base">🔊</span>
+      <span id="soundLabel" class="hidden sm:inline">الصوت</span>
+    </button>
+  </div>
+
+  <!-- Main Container -->
+  <main class="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 pt-12 pb-8 flex flex-col min-h-screen">
+
+    <!-- Header Section: Logo & Animated Titles -->
+    <header class="text-center mb-6 sm:mb-8">
+      <div class="inline-block smooth-float-logo mb-4">
+        <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-full p-1 glass-card logo-ring mx-auto overflow-hidden flex items-center justify-center">
+          <img
+            id="brandLogo"
+            src="2383.jpg"
+            alt="شعار بصمة"
+            class="w-full h-full object-cover rounded-full"
+            onerror="handleLogoFallback(this)"
+          />
+        </div>
+      </div>
+
+      <h1 class="smooth-float-title shimmer-text text-3xl sm:text-4xl font-black tracking-wide mb-1">
+        بـصـمـة-Passmah
+      </h1>
+      <p class="smooth-float-sub text-sm sm:text-base font-semibold text-[#7f4f24] tracking-wider" dir="ltr">
+        By Eng. Karim Hany
+      </p>
+
+      <div class="mt-3 inline-flex items-center gap-2 glass-card rounded-full px-4 py-1.5 text-xs sm:text-sm font-bold text-[#4a2f1d]">
+        <span>💻</span>
+        <span>اختبار شامل في لغة C++ — 60 سؤالاً من المحاضرات (1 إلى 6)</span>
+      </div>
+    </header>
+
+    <!-- Quiz View -->
+    <section id="quizView" class="flex-1">
+      <!-- Progress & Controls Card -->
+      <div class="glass-card rounded-3xl p-4 sm:p-5 mb-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+          <div class="flex items-center gap-2">
+            <span class="inline-flex items-center justify-center w-9 h-9 rounded-2xl bg-[#4a2f1d] text-[#fffaf5] font-extrabold text-sm shadow">
+              <span id="currentQNum">1</span>
+            </span>
+            <div>
+              <p class="text-xs text-[#7f4f24] font-semibold">السؤال الحالي</p>
+              <p class="text-sm font-bold text-[#4a2f1d]">من أصل 60 سؤالاً</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 sm:gap-3">
+            <div class="text-left">
+              <p class="text-xs text-[#7f4f24] font-semibold">تمت الإجابة</p>
+              <p class="text-sm font-extrabold text-[#4a2f1d]"><span id="answeredCount">0</span> / 60</p>
+            </div>
+            <button
+              type="button"
+              onclick="toggleNavigator()"
+              class="btn-secondary rounded-2xl px-3.5 py-2 text-xs sm:text-sm font-bold flex items-center gap-1.5 cursor-pointer"
+            >
+              <span>📋</span>
+              <span>خريطة الأسئلة</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="w-full h-3 rounded-full bg-[#d5bdaf]/60 overflow-hidden p-0.5">
+          <div id="progressBar" class="h-full rounded-full bg-gradient-to-l from-[#4a2f1d] via-[#7f4f24] to-[#b08968] transition-all duration-500 ease-out" style="width: 0%"></div>
+        </div>
+
+        <!-- Toggleable Question Grid Navigator -->
+        <div id="navigatorPanel" class="hidden mt-4 pt-4 border-t border-[#8b5e34]/20">
+          <div class="flex items-center justify-between mb-2.5 text-xs font-semibold text-[#7f4f24]">
+            <span>اضغط على رقم السؤال للانتقال إليه مباشرة:</span>
+            <div class="flex items-center gap-3">
+              <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full bg-[#7f4f24] inline-block"></i> مُجاب</span>
+              <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full bg-[#fffaf5] border border-[#8b5e34]/40 inline-block"></i> متبقي</span>
+            </div>
+          </div>
+          <div id="navigatorGrid" class="grid grid-cols-6 sm:grid-cols-10 md:grid-cols-12 gap-1.5 max-h-56 overflow-y-auto p-1"></div>
+        </div>
+      </div>
+
+      <!-- Question Card -->
+      <div id="questionCard" class="glass-card rounded-3xl p-5 sm:p-7 mb-5 fade-slide-in">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <span id="questionTopic" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#7f4f24]/12 border border-[#7f4f24]/25 text-[#7f4f24] text-xs font-bold">
+            المحاضرة 1
+          </span>
+          <span id="answeredBadge" class="hidden text-xs font-bold text-emerald-800 bg-emerald-100/80 border border-emerald-300 px-2.5 py-1 rounded-full">
+            ✓ تمت الإجابة
+          </span>
+        </div>
+
+        <h2 id="questionText" class="text-lg sm:text-xl font-extrabold text-[#4a2f1d] leading-relaxed mb-4"></h2>
+
+        <pre id="questionCode" class="hidden code-box rounded-2xl p-4 mb-5 text-xs sm:text-sm overflow-x-auto leading-relaxed"></pre>
+
+        <div id="optionsContainer" class="grid grid-cols-1 gap-3"></div>
+      </div>
+
+      <!-- Navigation & Finish Buttons -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <button type="button" id="prevBtn" onclick="prevQuestion()" class="btn-secondary rounded-2xl px-4 sm:px-5 py-3 text-sm font-bold flex items-center gap-2 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed">
+            <span>→</span>
+            <span>السابق</span>
+          </button>
+          <button type="button" id="nextBtn" onclick="nextQuestion()" class="btn-secondary rounded-2xl px-4 sm:px-5 py-3 text-sm font-bold flex items-center gap-2 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed">
+            <span>التالي</span>
+            <span>←</span>
+          </button>
+        </div>
+
+        <button
+          type="button"
+          id="finishBtn"
+          onclick="attemptFinish()"
+          class="btn-primary rounded-2xl px-5 sm:px-7 py-3 text-sm sm:text-base font-extrabold flex items-center gap-2 cursor-pointer w-full sm:w-auto justify-center"
+        >
+          <span>🏁</span>
+          <span>إنهاء الاختبار وعرض النتيجة</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Name Entry View -->
+    <section id="nameView" class="hidden flex-1 flex items-center justify-center py-6">
+      <div class="glass-card rounded-3xl p-6 sm:p-10 w-full max-w-lg text-center fade-slide-in">
+        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#7f4f24] to-[#4a2f1d] text-[#fffaf5] flex items-center justify-center text-3xl mx-auto mb-5 shadow-lg">
+          🎓
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-black text-[#4a2f1d] mb-2">أحسنت! أنهيت جميع الأسئلة</h2>
+        <p class="text-sm sm:text-base text-[#7f4f24] font-semibold mb-6">
+          تمت الإجابة على 60 سؤالاً بالكامل. أدخل اسمك الآن لعرض درجتك والنسبة المئوية والرسالة التحفيزية.
+        </p>
+
+        <form id="nameForm" onsubmit="submitStudentName(event)" class="space-y-4">
+          <input
+            id="studentNameInput"
+            type="text"
+            maxlength="40"
+            placeholder="اكتب اسمك هنا..."
+            class="w-full rounded-2xl px-5 py-3.5 text-center text-base sm:text-lg font-bold text-[#4a2f1d] bg-[#fffaf5]/85 border-2 border-[#8b5e34]/30 focus:border-[#7f4f24] focus:outline-none shadow-inner transition"
+            required
+          />
+          <button type="submit" class="btn-primary w-full rounded-2xl py-3.5 text-base font-extrabold flex items-center justify-center gap-2 cursor-pointer">
+            <span>✨</span>
+            <span>عرض نتيجتي الآن</span>
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Results View -->
+    <section id="resultsView" class="hidden flex-1 py-4">
+      <div class="glass-card rounded-3xl p-6 sm:p-9 text-center mb-6 fade-slide-in">
+        <p class="text-sm font-bold text-[#7f4f24] mb-1">النتيجة النهائية للطالب</p>
+        <h2 id="resultStudentName" class="text-2xl sm:text-4xl font-black text-[#4a2f1d] mb-6"></h2>
+
+        <!-- Animated Circular Progress Ring -->
+        <div class="relative w-44 h-44 mx-auto mb-6">
+          <svg class="w-full h-full -rotate-90" viewBox="0 0 120 120">
+            <circle cx="60" cy="60" r="52" stroke="rgba(139,94,52,0.18)" stroke-width="10" fill="none" />
+            <circle
+              id="scoreRing"
+              cx="60"
+              cy="60"
+              r="52"
+              stroke="url(#scoreGrad)"
+              stroke-width="10"
+              stroke-linecap="round"
+              fill="none"
+              stroke-dasharray="326.73"
+              stroke-dashoffset="326.73"
+              style="transition: stroke-dashoffset 1.3s cubic-bezier(0.22, 1, 0.36, 1);"
+            />
+            <defs>
+              <linearGradient id="scoreGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#4a2f1d" />
+                <stop offset="50%" stop-color="#7f4f24" />
+                <stop offset="100%" stop-color="#b08968" />
+              </linearGradient>
+            </defs>
+          </svg>
+          <div class="absolute inset-0 flex flex-col items-center justify-center">
+            <span id="resultPercent" class="text-4xl font-black text-[#4a2f1d]">0%</span>
+            <span id="resultScore" class="text-sm font-bold text-[#7f4f24] mt-0.5">0 / 60</span>
+          </div>
+        </div>
+
+        <!-- Stats Pills -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 max-w-md mx-auto mb-6">
+          <div class="rounded-2xl bg-emerald-100/75 border border-emerald-300/70 p-3">
+            <p class="text-xs font-bold text-emerald-800">إجابات صحيحة</p>
+            <p id="correctCount" class="text-2xl font-black text-emerald-900">0</p>
+          </div>
+          <div class="rounded-2xl bg-rose-100/75 border border-rose-300/70 p-3">
+            <p class="text-xs font-bold text-rose-800">إجابات خاطئة</p>
+            <p id="wrongCount" class="text-2xl font-black text-rose-900">0</p>
+          </div>
+          <div class="rounded-2xl bg-[#fffaf5]/80 border border-[#8b5e34]/25 p-3 col-span-2 sm:col-span-1">
+            <p class="text-xs font-bold text-[#7f4f24]">التقدير</p>
+            <p id="resultGrade" class="text-xl font-black text-[#4a2f1d]">-</p>
+          </div>
+        </div>
+
+        <!-- Motivational Message -->
+        <div class="rounded-2xl bg-[#fffaf5]/75 border border-[#b08968]/40 p-4 sm:p-5 max-w-2xl mx-auto mb-7">
+          <p id="motivationalMessage" class="text-base sm:text-lg font-bold text-[#4a2f1d] leading-relaxed"></p>
+        </div>
+
+        <!-- Actions -->
+        <div class="flex flex-wrap items-center justify-center gap-3">
+          <button type="button" onclick="toggleReview()" class="btn-secondary rounded-2xl px-6 py-3 text-sm sm:text-base font-bold flex items-center gap-2 cursor-pointer">
+            <span>📖</span>
+            <span id="reviewBtnText">مراجعة الإجابات</span>
+          </button>
+          <button type="button" onclick="restartQuiz()" class="btn-primary rounded-2xl px-6 py-3 text-sm sm:text-base font-extrabold flex items-center gap-2 cursor-pointer">
+            <span>🔄</span>
+            <span>إعادة الاختبار بترتيب عشوائي</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Review Answers List -->
+      <div id="reviewSection" class="hidden space-y-4"></div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="mt-auto pt-8 pb-2 text-center">
+      <p class="karim-footer font-semibold text-[#4a2f1d]">
+        دعواتكم لـ كريم هاني يجيب إمتياز
+      </p>
+    </footer>
+  </main>
+
+  <script>
+    /* ===========================
+       1. Web Audio API SoundFX
+    =========================== */
+    const SoundFX = {
+      ctx: null,
+      muted: false,
+      ensureContext() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+      },
+      playTone(freq, type = 'sine', duration = 0.14, gainPeak = 0.12, delay = 0) {
+        if (this.muted) return;
+        try {
+          this.ensureContext();
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime + delay;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(gainPeak, now + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration + 0.02);
+        } catch (_) {}
+      },
+      select() {
+        this.playTone(523.25, 'sine', 0.12, 0.11, 0);
+        this.playTone(659.25, 'triangle', 0.14, 0.08, 0.05);
+      },
+      next() {
+        this.playTone(392, 'sine', 0.09, 0.06, 0);
+        this.playTone(523.25, 'sine', 0.11, 0.05, 0.045);
+      },
+      tap() {
+        this.playTone(440, 'triangle', 0.06, 0.06, 0);
+      },
+      warning() {
+        this.playTone(260, 'sawtooth', 0.13, 0.06, 0);
+        this.playTone(210, 'sawtooth', 0.18, 0.06, 0.12);
+      },
+      celebrate() {
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((n, i) => this.playTone(n, 'triangle', 0.36, 0.11, i * 0.1));
+      }
+    };
+
+    function toggleSound() {
+      SoundFX.muted = !SoundFX.muted;
+      document.getElementById('soundIcon').textContent = SoundFX.muted ? '🔇' : '🔊';
+      document.getElementById('soundLabel').textContent = SoundFX.muted ? 'مكتوم' : 'الصوت';
+      if (!SoundFX.muted) SoundFX.tap();
+    }
+
+    function handleLogoFallback(img) {
+      const parent = img.parentElement;
+      parent.innerHTML = `
+        <svg viewBox="0 0 120 120" class="w-full h-full rounded-full" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="badgeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#4a2f1d"/>
+              <stop offset="100%" stop-color="#8b5e34"/>
+            </linearGradient>
+          </defs>
+          <circle cx="60" cy="60" r="58" fill="url(#badgeGrad)" stroke="#ddb892" stroke-width="4"/>
+          <text x="60" y="57" text-anchor="middle" fill="#fffaf5" font-size="24" font-family="Cairo, sans-serif" font-weight="900">بصمة</text>
+          <text x="60" y="80" text-anchor="middle" fill="#ede0d4" font-size="14" font-family="Cairo, sans-serif" font-weight="700">BIS</text>
+        </svg>
+      `;
+    }
+
+    /* ===========================
+       2. Toast Helper
+    =========================== */
+    let toastTimer = null;
+    function showToast(message, icon = '⚠️') {
+      const box = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = message;
+      document.getElementById('toastIcon').textContent = icon;
+      box.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => box.classList.remove('show'), 3200);
+    }
+
+    /* ===========================
+       3. 60 Questions Bank (Strictly from uploaded lectures)
+    =========================== */
+    const rawQuestions = [
+      // --- Lecture 1: سي 1.pdf & سي نص.pdf ---
+      {
+        topic: "المحاضرة 1 • مقدمة C++",
+        q: "مَن هو العالم الذي قام بتطوير لغة C++؟",
+        options: ["بيارن ستروستروب (Bjarne Stroustrup)", "دينيس ريتشي", "جيمس جوسلينج", "غيدو فان روسوم"],
+        answer: 0
+      },
+      {
+        topic: "المحاضرة 1 • مقدمة C++",
+        q: "في أي عام أُعيد تسمية لغة \"C with Classes\" لتصبح C++؟",
+        options: ["1983", "1972", "1995", "1990"],
+        answer: 0
+      },
+      {
+        topic: "المحاضرة 1 • مقدمة C++",
+        q: "ما المقصود بمفهوم التغليف (Encapsulation) في البرمجة الكائنية OOP؟",
+        options: [
+          "تجميع البيانات والدوال المرتبطة بها داخل فئة واحدة",
+          "وراثة الخصائص من فئة أب",
+          "التعامل مع الكائنات كحالات من الفئة الأب",
+          "تحويل الكود إلى لغة الآلة"
+        ],
+        answer: 0
+      },
+      {
+        topic: "المحاضرة 1 • هيكل البرنامج",
+        q: "ما المكتبة المسؤولة عن عمليات الإدخال والإخراج القياسية في C++؟",
+        options: ["<iostream>", "<cmath>", "<string>", "<cstdint>"],
+        answer: 0
+      },
+      {
+        topic: "المحاضرة 1 • هيكل البرنامج",
+        q: "ما الدالة التي يبدأ منها تنفيذ أي برنامج في لغة C++ دائماً؟",
+        options: ["int main()", "start()", "cout()", "include()"],
+        answer: 0
+      },
+      {
+        topic: "المحاضرة 1 • هيكل البرنامج",
+        q: "ماذا يُطلق على المعامل << عند استخدامه مع cout؟",
+        options: ["معامل الإدراج/التمرير (Insertion Operator)", "معامل الاستخراج (Extraction Operator)", "معامل الإسناد", "معامل باقي القسمة"],
+        answer: 0
+      },
+      {
+        topic: "المحاضرة 1 • هيكل البرنامج",
+        q: "ماذا يحدث عند نسيان الفاصلة المنقوطة (;) في نهاية جملة برمجية في C++؟",
+        options: ["خطأ بناء (Syntax Error)", "يعمل البرنامج بشكل أسرع", "يطبع صفراً تلقائياً", "لا يحدث أي خطأ"],
+        answer: 0
+      },
+      {
+        topic: "المحاضرة 1 • هيكل البرنامج",
+        q: "لماذا تُعتبر \\n أسرع في الأداء من std::endl عند الانتقال لسطر جديد؟",
+        options: [
+          "لأن endl تقوم بتفريغ المجرى (Flush the buffer) بجانب إنشاء سطر جديد",
+          "لأن \\n تستهلك ذاكرة أكبر",
+          "لأن endl لا تعمل داخل main()",
+          "لأن \\n تطبع مسافة أفقية فقط"
+        ],
+        answer: 0
+      },
+      {
+        topic: "المحاضرة 1 • رموز الهروب",
+        q: "أي رمز هروب (Escape Sequence) يُستخدم لإضافة مسافة أفقية (Tab)؟",
+        options: ["\\t", "\\n", "\\\"", "\\\\"],
+        answer: 0
+      },
+      {
+        topic: "المحاضرة 1 • التعليقات",
+        q: "كيف يُكتب التعليق المكوّن من عدة أسطر في لغة C++؟",
+        options: ["/* ... */", "// ...", "# ... #", "<!-- ... -->"],
+        answer: 0
+      },
+      {
+        topic: "المحاضرة 1 • أنواع البيانات",
+        q: "ما الحجم الطبيعي لنوع البيانات char في الذاكرة؟",
+        options: ["1 Byte", "2 Bytes", "4 Bytes", "8 Bytes"],
+        answer: 0
+      },
+      {
+        topic: "المحاضرة 1 • أنواع البيانات",
+        q: "ما الحجم الطبيعي لنوع البيانات int في معظم الأنظمة الحديثة (كما ورد في المحاضرة)؟",
+        options: ["4 Bytes", "1 Byte", "2 Bytes", "16 Bytes"],
+        answer: 0
+      },
+      {
+        topic: "المحاضرة 1 • أنواع البيانات",
+        q: "أي نوع بيانات عشري يوفر دقة مضاعفة (Double Precision) وحجمه 8 Bytes؟",
+        options: ["double", "float", "char", "short"],
+        answer: 0
+      },
+      {
+        topic: "المحاضرة 1 • أنواع البيانات",
+        q: "ما مدى القيم الذي يخزنه النوع unsigned char؟",
+        options: ["من 0 إلى 255", "من -128 إلى 127", "من 0 إلى 65535", "من -32767 إلى 32767"],
+        answer: 0
+      },
+      {
+        topic: "المحاضرة 1 • أنواع البيانات المتقدمة",
+        q: "أي مكتبة قدمتها C++11 لضمان أحجام ثابتة للأعداد الصحيحة مثل int32_t؟",
+        options: ["<cstdint>", "<iostream>", "<cmath>", "<string>"],
+        answer: 0
+      },
+      {
+        topic: "المحاضرة 1 • أنواع البيانات المشتقة",
+        q: "أي من الأنواع التالية يُعد من الأنواع المحددة بواسطة المبرمج (User-Defined Types)؟",
+        options: ["struct و union و enum", "int و float", "char و bool", "short و long"],
+        answer: 0
+      },
+      {
+        topic: "المحاضرة 1 • مستويات البرمجة",
+        q: "في أي مستوى من مستويات لغات البرمجة تُصنَّف لغة الآلة ولغة التجميع (Assembly)؟",
+        options: ["المستوى الأدنى (L.L.L)", "المستوى المتوسط (M.L.L)", "المستوى العالي (H.L.L)", "البرمجة الكائنية فقط"],
+        answer: 0
+      },
+      {
+        topic: "المحاضرة 1 • مستويات البرمجة",
+        q: "ما عيب البرمجة التقليدية مقارنة بالهيكلية والكائنية؟",
+        options: [
+          "صعوبة اكتشاف الأخطاء وصعوبة تطوير البرنامج",
+          "لا تعمل على الحاسوب",
+          "تمنع استخدام المتغيرات",
+          "تعتمد على لغة الآلة فقط"
+        ],
+        answer: 0
+      },
+      {
+        topic: "المحاضرة 1 • حساسية الأحرف",
+        q: "هل لغة C++ حساسة لحالة الأحرف (Case Sensitive) عند كتابة Cout بدلاً من cout؟",
+        options: ["نعم، وتسبب خطأ بناء", "لا، تقبل الأحرف الكبيرة والصغيرة", "تقبل ذلك فقط في الدوال", "تقبله داخل التعليقات فقط"],
+        answer: 0
+      },
+      {
+        topic: "المحاضرة 1 • أنواع البيانات",
+        q: "ما المقصود بنوع البيانات void في C++؟",
+        options: ["لا قيمة / نوع غير محدد يُستخدم مع الدوال التي لا ترجع قيمة", "عدد صحيح طويل جداً", "عدد عشري عالي الدقة", "قيمة منطقية تساوي 1"],
+        answer: 0
+      },
+
+      // --- Lecture 2: سي 2.pdf ---
+      {
+        topic: "المحاضرة 2 • شروط تسمية المتغيرات",
+        q: "أي مما يلي يُعد من الشروط الواجب توافرها في اسم المتغير في C++؟",
+        options: ["ألا يبدأ اسم المتغير برقم", "أن يبدأ برمز خاص مثل @", "أن يكون من الكلمات المحجوزة", "أن يحتوي على علامة + أو -"],
+        answer: 0
+      },
+      {
+        topic: "المحاضرة 2 • شروط تسمية المتغيرات",
+        q: "الحد الأقصى المقترح لطول اسم المتغير في المحاضرة هو:",
+        options: ["31 حرفاً", "8 أحرف", "5 أحرف", "100 حرف"],
+        answer: 0
+      },
+      {
+        topic: "المحاضرة 2 • الثوابت",
+        q: "أي كلمة مفتاحية تُستخدم لتعريف ثابت لا يمكن تغيير قيمته أثناء تنفيذ البرنامج؟",
+        options: ["const", "var", "let", "static_var"],
+        answer: 0
+      },
+      {
+        topic: "المحاضرة 2 • الثوابت",
+        q: "كيف نعرّف ثابتاً باسم PI قيمته 3.14 باستخدام موجّه المعالج المسبق؟",
+        options: ["#define PI 3.14", "define #PI = 3.14", "const #PI 3.14", "PI := 3.14"],
+        answer: 0
+      },
+      {
+        topic: "المحاضرة 2 • أولويات العمليات",
+        q: "ما هي أول خطوة في ترتيب أولويات تنفيذ العمليات الحسابية؟",
+        options: ["الأقواس ( )", "الجمع والطرح", "الضرب والقسمة", "الأسس"],
+        answer: 0
+      },
+      {
+        topic: "المحاضرة 2 • أولويات العمليات",
+        q: "ما ناتج العملية الحسابية التالية حسب الأولويات؟",
+        code: "10 / 2 * 3",
+        options: ["15", "1", "6", "30"],
+        answer: 0
+      },
+      {
+        topic: "المحاضرة 2 • أولويات العمليات",
+        q: "ما ناتج العملية الحسابية التالية؟",
+        code: "10 % 3 - 4 / 2",
+        options: ["-1", "1", "2", "0"],
+        answer: 0
+      },
+      {
+        topic: "المحاضرة 2 • باقي القسمة",
+        q: "ما ناتج كل من 12 % 2 و 13 % 2 على الترتيب؟",
+        options: ["0 و 1", "1 و 0", "6 و 6", "2 و 3"],
+        answer: 0
+      },
+      {
+        topic: "المحاضرة 2 • أولويات العمليات",
+        q: "ما ناتج العملية الحسابية (8 + 3) * 4 ؟",
+        options: ["44", "20", "35", "32"],
+        answer: 0
+      },
+      {
+        topic: "المحاضرة 2 • الجداول المنطقية",
+        q: "في جدول الرابط المنطقي AND (&&)، متى تكون النتيجة True (صحيحة)؟",
+        options: ["فقط عندما تكون كلتا القيمتين True", "إذا كانت قيمة واحدة على الأقل True", "عندما تكون كلتا القيمتين False", "دائماً True"],
+        answer: 0
+      },
+      {
+        topic: "المحاضرة 2 • الدوال الرياضية",
+        q: "ما ناتج الدالة sqrt(pow(fabs(-5), 2)) ؟",
+        options: ["5", "-5", "25", "10"],
+        answer: 0
+      },
+
+      // --- Lecture 3: سي 3.pdf ---
+      {
+        topic: "المحاضرة 3 • العمليات الحسابية",
+        q: "إذا كان int a = 10; و int b = 3; فما ناتج (a / b) ؟",
+        options: ["3", "3.33", "1", "30"],
+        answer: 0
+      },
+      {
+        topic: "المحاضرة 3 • العمليات الحسابية",
+        q: "إذا كان int a = 10; و int b = 3; فما ناتج (a % b) ؟",
+        options: ["1", "3", "0", "7"],
+        answer: 0
+      },
+      {
+        topic: "المحاضرة 3 • معاملات الإسناد",
+        q: "العبارة x += 3 تكافئ:",
+        options: ["x = x + 3", "x = 3", "x = x - 3", "x = x * 3"],
+        answer: 0
+      },
+      {
+        topic: "المحاضرة 3 • معاملات المقارنة",
+        q: "أي معامل يُستخدم للتحقق من عدم تساوي قيمتين؟",
+        options: ["!=", "==", "=", "<>"],
+        answer: 0
+      },
+      {
+        topic: "المحاضرة 3 • مكتبة <cmath>",
+        q: "ما ناتج تنفيذ الكود التالي؟",
+        code: "cout << sqrt(64) << \" \" << round(2.6);",
+        options: ["8 3", "8 2", "6 3", "4 2.6"],
+        answer: 0
+      },
+      {
+        topic: "المحاضرة 3 • مكتبة <cmath>",
+        q: "أي دالة في <cmath> ترجع أكبر قيمة بين رقمين a و b؟",
+        options: ["max(a, b)", "ceil(a, b)", "cbrt(a)", "exp(a)"],
+        answer: 0
+      },
+      {
+        topic: "المحاضرة 3 • القيم المنطقية",
+        q: "ماذا يطبع الأمر cout << true << false; في لغة C++؟",
+        options: ["10", "truefalse", "01", "11"],
+        answer: 0
+      },
+      {
+        topic: "المحاضرة 3 • المعاملات المنطقية",
+        q: "إذا كان int x = 5; فما ناتج الطباعة التالية؟",
+        code: "cout << (!(x > 3 && x < 10));",
+        options: ["0", "1", "5", "10"],
+        answer: 0
+      },
+      {
+        topic: "المحاضرة 3 • الزيادة القبلية والبعدية",
+        q: "إذا كان x = 5; فما الفرق بين cout << ++x; و cout << x++; ؟",
+        options: [
+          "++x تطبع 6، بينما x++ تطبع 5 ثم تزيد x إلى 6",
+          "++x تطبع 5، بينما x++ تطبع 6",
+          "كلاهما يطبع 5 دائماً",
+          "كلاهما يطبع 6 دائماً"
+        ],
+        answer: 0
+      },
+      {
+        topic: "المحاضرة 3 • النصوص Strings",
+        q: "ما الدالة المستخدمة لمعرفة طول سلسلة نصية txt في C++؟",
+        options: ["txt.length() أو txt.size()", "txt.count()", "txt.len()", "txt.measure()"],
+        answer: 0
+      },
+      {
+        topic: "المحاضرة 3 • النصوص Strings",
+        q: "ما ناتج الكود التالي؟",
+        code: "string myString = \"Hello\";\nmyString[0] = 'J';\ncout << myString;",
+        options: ["Jello", "Hello", "JHello", "خطأ برمجي"],
+        answer: 0
+      },
+
+      // --- Lecture 4: سي 4.pdf ---
+      {
+        topic: "المحاضرة 4 • الجمل الشرطية",
+        q: "ما ناتج الكود التالي؟",
+        code: "int time = 20;\nif (time < 18) {\n  cout << \"Good day.\";\n} else {\n  cout << \"Good evening.\";\n}",
+        options: ["Good evening.", "Good day.", "20", "لا يطبع شيئاً"],
+        answer: 0
+      },
+      {
+        topic: "المحاضرة 4 • المعامل الثلاثي",
+        q: "ما الصيغة الصحيحة للمعامل الثلاثي (Short Hand If...Else) في C++؟",
+        options: [
+          "variable = (condition) ? expressionTrue : expressionFalse;",
+          "variable = (condition) : expressionTrue ? expressionFalse;",
+          "variable = if(condition) expressionTrue else expressionFalse;",
+          "variable = condition ? expressionFalse ; expressionTrue:"
+        ],
+        answer: 0
+      },
+      {
+        topic: "المحاضرة 4 • جملة switch",
+        q: "ما وظيفة الكلمة المفتاحية break داخل جملة switch؟",
+        options: [
+          "الخروج من كتلة switch وإيقاف فحص باقي الحالات",
+          "الانتقال إلى بداية البرنامج",
+          "تكرار الحالة الحالية",
+          "حذف قيمة المتغير"
+        ],
+        answer: 0
+      },
+      {
+        topic: "المحاضرة 4 • جملة switch",
+        q: "متى يتم تنفيذ الكود الموجود داخل القسم default في جملة switch؟",
+        options: [
+          "عندما لا تتطابق قيمة التعبير مع أي حالة (case)",
+          "دائماً في بداية الـ switch",
+          "فقط عند وجود break",
+          "عندما تكون قيمة التعبير تساوي صفراً"
+        ],
+        answer: 0
+      },
+
+      // --- Lecture 5: سي 5.pdf ---
+      {
+        topic: "المحاضرة 5 • الحلقات Loops",
+        q: "أي نوع من الحلقات ينفذ الكود مرة واحدة على الأقل حتى لو كان الشرط خاطئاً (false)؟",
+        options: ["do...while", "while", "for", "switch"],
+        answer: 0
+      },
+      {
+        topic: "المحاضرة 5 • الحلقات Loops",
+        q: "متى يُفضَّل استخدام حلقة for بدلاً من while؟",
+        options: [
+          "عندما نعرف عدد مرات التكرار بدقة",
+          "عندما لا نريد تكرار الكود",
+          "عندما يكون الشرط غير موجود",
+          "عند التعامل مع النصوص فقط"
+        ],
+        answer: 0
+      },
+      {
+        topic: "المحاضرة 5 • حلقة for",
+        q: "ماذا يطبع الكود التالي؟",
+        code: "for (int i = 0; i <= 10; i = i + 2) {\n  cout << i << \" \";\n}",
+        options: ["0 2 4 6 8 10", "0 1 2 3 4 5", "2 4 6 8", "1 3 5 7 9"],
+        answer: 0
+      },
+      {
+        topic: "المحاضرة 5 • break و continue",
+        q: "ما الفرق الأساسي بين break و continue داخل الحلقات؟",
+        options: [
+          "break تنهي الحلقة تماماً، بينما continue تتخطى التكرار الحالي وتكمل الباقي",
+          "continue تنهي الحلقة تماماً، بينما break تتخطى التكرار الحالي",
+          "كلاهما يؤدي نفس الوظيفة",
+          "break تعمل مع for فقط"
+        ],
+        answer: 0
+      },
+      {
+        topic: "المحاضرة 5 • تطبيقات while",
+        q: "في برنامج جمع الأعداد الموجبة فقط باستخدام while (number >= 0)، متى تتوقف الحلقة؟",
+        options: ["عندما يدخل المستخدم عدداً سالباً", "عندما يدخل المستخدم صفراً", "عندما يدخل عدداً زوجياً", "بعد 5 محاولات دائماً"],
+        answer: 0
+      },
+
+      // --- Lecture 6: سي 6.pdf ---
+      {
+        topic: "المحاضرة 6 • الحلقات المتداخلة",
+        q: "في الحلقات المتداخلة (Nested Loops)، إذا تكررت الحلقة الخارجية مرتين والداخلية 3 مرات، كم مرة يُنفَّذ جسم الحلقة الداخلية؟",
+        options: ["6 مرات", "5 مرات", "3 مرات", "مرتين"],
+        answer: 0
+      },
+      {
+        topic: "المحاضرة 6 • المصفوفات Arrays",
+        q: "ما الصيغة الصحيحة لتعريف مصفوفة باسم A تخزن 10 أعداد صحيحة؟",
+        options: ["int A[10];", "array int A(10);", "int [10]A;", "A[10] = int;"],
+        answer: 0
+      },
+      {
+        topic: "المحاضرة 6 • فهرسة المصفوفات",
+        q: "من أي رقم يبدأ فهرس (Index) أول عنصر في المصفوفة في لغة C++؟",
+        options: ["0", "1", "-1", "2"],
+        answer: 0
+      },
+      {
+        topic: "المحاضرة 6 • الوصول لعناصر المصفوفة",
+        q: "في المصفوفة string cars[4] = {\"Volvo\", \"BMW\", \"Ford\", \"Mazda\"}; ما قيمة cars[0] ؟",
+        options: ["Volvo", "BMW", "Ford", "Mazda"],
+        answer: 0
+      },
+      {
+        topic: "المحاضرة 6 • تعديل عناصر المصفوفة",
+        q: "ما ناتج تنفيذ الكود التالي؟",
+        code: "string cars[4] = {\"Volvo\", \"BMW\", \"Ford\", \"Mazda\"};\ncars[0] = \"Opel\";\ncout << cars[0];",
+        options: ["Opel", "Volvo", "BMW", "Ford"],
+        answer: 0
+      },
+      {
+        topic: "المحاضرة 6 • تهيئة المصفوفات",
+        q: "ماذا يحدث عند تعريف مصفوفة بدون كتابة حجمها مثل int x[] = {19, 10, 8, 17, 9, 15}; ؟",
+        options: [
+          "يقوم المترجم (Compiler) بحساب حجم المصفوفة تلقائياً (6 عناصر)",
+          "يحدث خطأ بناء دائماً",
+          "يكون حجمها صفراً",
+          "تخزن أول عنصر فقط"
+        ],
+        answer: 0
+      },
+      {
+        topic: "المحاضرة 6 • sizeof()",
+        q: "إذا كان int myNumbers[5] = {10, 20, 30, 40, 50}; (وحجم int هو 4 بايت)، فما ناتج sizeof(myNumbers) ؟",
+        options: ["20", "5", "4", "10"],
+        answer: 0
+      },
+      {
+        topic: "المحاضرة 6 • طول المصفوفة",
+        q: "كيف نحصل على عدد عناصر المصفوفة int myNumbers[5] باستخدام sizeof()؟",
+        options: [
+          "sizeof(myNumbers) / sizeof(int)",
+          "sizeof(myNumbers) * sizeof(int)",
+          "sizeof(int) / sizeof(myNumbers)",
+          "sizeof(myNumbers) + 5"
+        ],
+        answer: 0
+      },
+      {
+        topic: "المحاضرة 6 • إدخال عناصر المصفوفة",
+        q: "لتخزين قيمة يُدخلها المستخدم في الموقع الثالث من المصفوفة mark، أي جملة نستخدم؟",
+        options: ["cin >> mark[2];", "cin >> mark[3];", "cout << mark[2];", "cin >> mark[0];"],
+        answer: 0
+      }
+    ];
+
+    /* ===========================
+       4. State & Fisher-Yates Shuffle
+    =========================== */
+    let quizQuestions = [];
+    let userAnswers = []; // stores selected shuffled option index, or null
+    let currentIndex = 0;
+    let autoAdvanceTimer = null;
+
+    function shuffleArray(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function prepareQuizData() {
+      quizQuestions = rawQuestions.map((item) => {
+        const indexedOptions = item.options.map((text, idx) => ({
+          text,
+          isCorrect: idx === item.answer
+        }));
+        const shuffled = shuffleArray(indexedOptions);
+        return {
+          topic: item.topic,
+          q: item.q,
+          code: item.code || null,
+          options: shuffled.map(o => o.text),
+          correctIndex: shuffled.findIndex(o => o.isCorrect)
+        };
+      });
+      userAnswers = new Array(quizQuestions.length).fill(null);
+      currentIndex = 0;
+    }
+
+    /* ===========================
+       5. Render Quiz UI
+    =========================== */
+    const LETTERS = ['أ', 'ب', 'ج', 'د'];
+
+    function renderQuestion(animate = true) {
+      const q = quizQuestions[currentIndex];
+      const card = document.getElementById('questionCard');
+
+      if (animate) {
+        card.classList.remove('fade-slide-in');
+        void card.offsetWidth;
+        card.classList.add('fade-slide-in');
+      }
+
+      document.getElementById('currentQNum').textContent = currentIndex + 1;
+      document.getElementById('questionTopic').textContent = q.topic;
+      document.getElementById('questionText').textContent = q.q;
+
+      const codeEl = document.getElementById('questionCode');
+      if (q.code) {
+        codeEl.textContent = q.code;
+        codeEl.classList.remove('hidden');
+      } else {
+        codeEl.classList.add('hidden');
+      }
+
+      const answeredBadge = document.getElementById('answeredBadge');
+      if (userAnswers[currentIndex] !== null) {
+        answeredBadge.classList.remove('hidden');
+      } else {
+        answeredBadge.classList.add('hidden');
+      }
+
+      const container = document.getElementById('optionsContainer');
+      container.innerHTML = '';
+
+      q.options.forEach((optText, idx) => {
+        const isSelected = userAnswers[currentIndex] === idx;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `option-btn w-full rounded-2xl p-3.5 sm:p-4 text-right flex items-center gap-3.5 cursor-pointer ${isSelected ? 'selected' : ''}`;
+        btn.innerHTML = `
+          <span class="option-letter shrink-0 w-9 h-9 rounded-xl bg-[#4a2f1d]/10 border border-[#8b5e34]/25 flex items-center justify-center font-black text-sm text-[#4a2f1d]">
+            ${LETTERS[idx]}
+          </span>
+          <span class="font-bold text-sm sm:text-base leading-snug flex-1">${escapeHtml(optText)}</span>
+        `;
+        btn.addEventListener('click', () => selectOption(idx));
+        container.appendChild(btn);
+      });
+
+      document.getElementById('prevBtn').disabled = currentIndex === 0;
+      document.getElementById('nextBtn').disabled = currentIndex === quizQuestions.length - 1;
+
+      updateProgress();
+      renderNavigatorGrid();
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function selectOption(optIdx) {
+      clearTimeout(autoAdvanceTimer);
+      userAnswers[currentIndex] = optIdx;
+      SoundFX.select();
+
+      // Immediate visual highlight
+      const buttons = document.querySelectorAll('#optionsContainer .option-btn');
+      buttons.forEach((b, i) => b.classList.toggle('selected', i === optIdx));
+      document.getElementById('answeredBadge').classList.remove('hidden');
+
+      updateProgress();
+      renderNavigatorGrid();
+
+      const answeredCount = userAnswers.filter(a => a !== null).length;
+
+      // Auto-advance after 450ms
+      autoAdvanceTimer = setTimeout(() => {
+        if (answeredCount === quizQuestions.length) {
+          showToast('رائع! أجبت على جميع الأسئلة (60/60). اضغط "إنهاء الاختبار وعرض النتيجة"', '🎉');
+          document.getElementById('finishBtn').classList.add('pulse-ready');
+          return;
+        }
+        if (currentIndex < quizQuestions.length - 1) {
+          currentIndex++;
+          SoundFX.next();
+          renderQuestion(true);
+        } else {
+          const firstUnanswered = userAnswers.findIndex(a => a === null);
+          if (firstUnanswered !== -1) {
+            currentIndex = firstUnanswered;
+            SoundFX.next();
+            renderQuestion(true);
+            showToast(`تبقى لديك ${quizQuestions.length - answeredCount} سؤال لم تُجب عنه بعد`, '📌');
+          }
+        }
+      }, 450);
+    }
+
+    function updateProgress() {
+      const answered = userAnswers.filter(a => a !== null).length;
+      const total = quizQuestions.length;
+      document.getElementById('answeredCount').textContent = answered;
+      document.getElementById('progressBar').style.width = `${(answered / total) * 100}%`;
+
+      const finishBtn = document.getElementById('finishBtn');
+      if (answered === total) {
+        finishBtn.classList.add('pulse-ready');
+      } else {
+        finishBtn.classList.remove('pulse-ready');
+      }
+    }
+
+    function renderNavigatorGrid() {
+      const grid = document.getElementById('navigatorGrid');
+      if (!grid) return;
+      grid.innerHTML = '';
+      userAnswers.forEach((ans, idx) => {
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        let classes = 'h-8 rounded-xl text-xs font-extrabold transition cursor-pointer ';
+        if (idx === currentIndex) {
+          classes += 'bg-[#4a2f1d] text-[#fffaf5] ring-2 ring-[#b08968] scale-105';
+        } else if (ans !== null) {
+          classes += 'bg-[#7f4f24]/85 text-[#fffaf5] hover:bg-[#4a2f1d]';
+        } else {
+          classes += 'bg-[#fffaf5]/80 text-[#4a2f1d] border border-[#8b5e34]/30 hover:bg-[#e6ccb2]';
+        }
+        dot.className = classes;
+        dot.textContent = idx + 1;
+        dot.addEventListener('click', () => {
+          SoundFX.tap();
+          currentIndex = idx;
+          renderQuestion(true);
+        });
+        grid.appendChild(dot);
+      });
+    }
+
+    function toggleNavigator() {
+      SoundFX.tap();
+      document.getElementById('navigatorPanel').classList.toggle('hidden');
+    }
+
+    function prevQuestion() {
+      if (currentIndex > 0) {
+        clearTimeout(autoAdvanceTimer);
+        SoundFX.tap();
+        currentIndex--;
+        renderQuestion(true);
+      }
+    }
+
+    function nextQuestion() {
+      if (currentIndex < quizQuestions.length - 1) {
+        clearTimeout(autoAdvanceTimer);
+        SoundFX.tap();
+        currentIndex++;
+        renderQuestion(true);
+      }
+    }
+
+    /* ===========================
+       6. Strict Completion & Finish
+    =========================== */
+    function attemptFinish() {
+      clearTimeout(autoAdvanceTimer);
+      const unansweredIndices = userAnswers
+        .map((a, i) => (a === null ? i : -1))
+        .filter(i => i !== -1);
+
+      if (unansweredIndices.length > 0) {
+        SoundFX.warning();
+        showToast(`لا يمكن إنهاء الاختبار! تبقى ${unansweredIndices.length} سؤال بدون إجابة.`, '⚠️');
+        currentIndex = unansweredIndices[0];
+        renderQuestion(true);
+        return;
+      }
+
+      SoundFX.next();
+      document.getElementById('quizView').classList.add('hidden');
+      document.getElementById('nameView').classList.remove('hidden');
+      setTimeout(() => document.getElementById('studentNameInput').focus(), 200);
+    }
+
+    /* ===========================
+       7. Results & Personalized Message
+    =========================== */
+    function submitStudentName(e) {
+      e.preventDefault();
+      const rawName = document.getElementById('studentNameInput').value.trim();
+      if (!rawName) {
+        SoundFX.warning();
+        showToast('من فضلك أدخل اسمك أولاً', '✍️');
+        return;
+      }
+
+      const correct = quizQuestions.reduce((acc, q, idx) => acc + (userAnswers[idx] === q.correctIndex ? 1 : 0), 0);
+      const total = quizQuestions.length;
+      const wrong = total - correct;
+      const percent = Math.round((correct / total) * 100);
+
+      document.getElementById('nameView').classList.add('hidden');
+      document.getElementById('resultsView').classList.remove('hidden');
+
+      document.getElementById('resultStudentName').textContent = rawName;
+      document.getElementById('resultPercent').textContent = `${percent}%`;
+      document.getElementById('resultScore').textContent = `${correct} / ${total}`;
+      document.getElementById('correctCount').textContent = correct;
+      document.getElementById('wrongCount').textContent = wrong;
+
+      let grade = '';
+      let msg = '';
+      if (percent >= 90) {
+        grade = 'امتياز';
+        msg = `مبروك يا ${rawName}! 🌟 أداء أسطوري ومُشرّف جداً بنسبة ${percent}%. واضح إنك مذاكر المحاضرات بتركيز عالي، كمّل بنفس الهمة وإن شاء الله تجيب الامتياز في المادة!`;
+      } else if (percent >= 75) {
+        grade = 'جيد جداً';
+        msg = `عاش يا ${rawName}! 👏 نتيجة رائعة جداً (${percent}%). مستواك ممتاز، ومع مراجعة بسيطة للنقاط اللي فاتتك هتكون في الصدارة وتجيب الامتياز!`;
+      } else if (percent >= 60) {
+        grade = 'جيد';
+        msg = `شغل حلو يا ${rawName}! 💪 جبت ${percent}% وهي بداية كويسة جداً. راجع الأسئلة الخاطئة وحاول تعيد الاختبار، وبإذن الله هتوصل للأعلى!`;
+      } else {
+        grade = 'تحتاج مراجعة';
+        msg = `لا تيأس يا ${rawName}! 🤍 كلنا بنبدأ من هنا، النسبة (${percent}%) مجرد مؤشر إنك محتاج تراجع المحاضرات بهدوء وتجرب تاني. ثقتنا فيك كبيرة وإن شاء الله المرة الجاية تفرحنا!`;
+      }
+
+      document.getElementById('resultGrade').textContent = grade;
+      document.getElementById('motivationalMessage').textContent = msg;
+
+      // Animate circular score ring
+      const circumference = 326.73;
+      const offset = circumference - (percent / 100) * circumference;
+      requestAnimationFrame(() => {
+        setTimeout(() => {
+          document.getElementById('scoreRing').style.strokeDashoffset = offset;
+        }, 120);
+      });
+
+      SoundFX.celebrate();
+      launchConfetti();
+      buildReviewSection();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function buildReviewSection() {
+      const review = document.getElementById('reviewSection');
+      review.innerHTML = '';
+      quizQuestions.forEach((q, idx) => {
+        const userPick = userAnswers[idx];
+        const isCorrect = userPick === q.correctIndex;
+        const card = document.createElement('div');
+        card.className = `glass-card rounded-3xl p-5 border-r-4 ${isCorrect ? 'border-emerald-600' : 'border-rose-600'}`;
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="text-xs font-bold text-[#7f4f24]">سؤال ${idx + 1} • ${escapeHtml(q.topic)}</span>
+            <span class="text-xs font-extrabold px-2.5 py-1 rounded-full ${isCorrect ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+              ${isCorrect ? '✓ إجابة صحيحة' : '✗ إجابة خاطئة'}
+            </span>
+          </div>
+          <p class="font-bold text-[#4a2f1d] mb-2">${escapeHtml(q.q)}</p>
+          ${q.code ? `<pre class="code-box rounded-xl p-3 mb-3 text-xs overflow-x-auto">${escapeHtml(q.code)}</pre>` : ''}
+          <div class="text-sm space-y-1">
+            <p class="${isCorrect ? 'text-emerald-800 font-bold' : 'text-rose-800 font-bold'}">
+              إجابتك: ${escapeHtml(q.options[userPick])}
+            </p>
+            ${!isCorrect ? `<p class="text-emerald-800 font-bold">الإجابة الصحيحة: ${escapeHtml(q.options[q.correctIndex])}</p>` : ''}
+          </div>
+        `;
+        review.appendChild(card);
+      });
+    }
+
+    function toggleReview() {
+      SoundFX.tap();
+      const sec = document.getElementById('reviewSection');
+      const hidden = sec.classList.toggle('hidden');
+      document.getElementById('reviewBtnText').textContent = hidden ? 'مراجعة الإجابات' : 'إخفاء المراجعة';
+      if (!hidden) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function restartQuiz() {
+      SoundFX.tap();
+      document.getElementById('resultsView').classList.add('hidden');
+      document.getElementById('reviewSection').classList.add('hidden');
+      document.getElementById('reviewBtnText').textContent = 'مراجعة الإجابات';
+      document.getElementById('scoreRing').style.strokeDashoffset = '326.73';
+      document.getElementById('quizView').classList.remove('hidden');
+      prepareQuizData();
+      renderQuestion(true);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /* ===========================
+       8. Subtle Beige & Gold Confetti
+    =========================== */
+    function launchConfetti() {
+      const canvas = document.getElementById('confettiCanvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ['#4a2f1d', '#7f4f24', '#b08968', '#ddb892', '#ede0d4', '#d4a373'];
+      const particles = Array.from({ length: 85 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * canvas.height * 0.4,
+        r: 4 + Math.random() * 6,
+        d: Math.random() * 4 + 2,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        tilt: Math.random() * 10 - 5,
+        tiltSpeed: Math.random() * 0.08 + 0.03
+      }));
+
+      let frames = 0;
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach(p => {
+          ctx.beginPath();
+          ctx.fillStyle = p.color;
+          ctx.ellipse(p.x, p.y, p.r, p.r * 0.6, p.tilt, 0, Math.PI * 2);
+          ctx.fill();
+          p.y += p.d;
+          p.x += Math.sin(p.tilt) * 1.4;
+          p.tilt += p.tiltSpeed;
+        });
+        frames++;
+        if (frames < 190) {
+          requestAnimationFrame(draw);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      draw();
+    }
+
+    /* ===========================
+       9. Initialize App
+    =========================== */
+    window.addEventListener('DOMContentLoaded', () => {
+      prepareQuizData();
+      renderQuestion(false);
+    });
+  </script>
+</body>
+</html>
